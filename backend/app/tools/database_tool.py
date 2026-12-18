@@ -142,17 +142,16 @@ def query_database(
     query_meta = APPROVED_QUERIES[clean_type]
     records = query_meta["sample_data"]
 
-    # Filter by service if specified
+    # Filter by service if specified (do not leak unrelated services when none match)
     if service:
         clean_service = service.strip().lower()
-        filtered = [
+        records = [
             r for r in records
             if "service" in r and (clean_service in r["service"].lower() or r["service"].lower() in clean_service)
         ]
-        if filtered:
-            records = filtered
 
-    results = records[:limit]
+    safe_limit = max(0, min(100, limit))
+    results = records[:safe_limit]
 
     return {
         "query_type": clean_type,

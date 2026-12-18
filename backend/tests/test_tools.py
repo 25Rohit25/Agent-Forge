@@ -59,3 +59,16 @@ def test_tool_registry_execution():
     assert res["status"] == "COMPLETED"
     assert res["output"]["status"] == "healthy"
     assert res["execution_time_ms"] >= 0
+
+
+def test_query_database_filter_limit_and_arbitrary_query_block():
+    unmatched = query_database("failed_transactions", service="nonexistent-service")
+    assert unmatched["records_count"] == 0
+    assert unmatched["results"] == []
+
+    negative_limit = query_database("failed_transactions", limit=-1)
+    assert negative_limit["records_count"] == 0
+    assert negative_limit["results"] == []
+
+    blocked = query_database(query="DROP TABLE transactions;")
+    assert blocked["status"] == "BLOCKED"
